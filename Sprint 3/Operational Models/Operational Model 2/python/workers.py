@@ -45,8 +45,8 @@ async def validate_stock(job: ConnectedJobContext) -> dict[str, object]:
         f"season={season_start} to {season_end}, valid={valid_info}"
     )
 
-    # The "Is any info invalid?" gateway checks validInfo.
-    return {"validInfo": valid_info}
+    # The "Is any info invalid?" gateway checks hasInvalidInfo (same name as F1).
+    return {"hasInvalidInfo": not valid_info}
 
 
 async def save_stock_details(job: ConnectedJobContext) -> dict[str, object]:
@@ -112,6 +112,12 @@ async def notify_producer(job: ConnectedJobContext) -> dict[str, object]:
         message = "Your stock update could not be saved. Please try again."
 
     job.log.info(f"Notifying producer: {message}")
+
+    if not product_status:
+        # After a failed save the producer goes back to edit and retry.
+        # Turn the test switch off so the retry can succeed.
+        return {"producerNotified": True, "simulateSaveFailure": False}
+
     return {"producerNotified": True}
 
 
@@ -124,8 +130,8 @@ def register_workers(client: CamundaAsyncClient) -> None:
         ("product_available", "product-available-marker", product_available),
         ("hide_product", "product-hider", hide_product),
         ("availability_published", "availability-publisher", availability_published),
-        ("notify_producer", "failure-notifier", notify_producer),
-        ("producer_notified", "status-notifier", notify_producer),
+        ("notify_producer_failure", "failure-notifier", notify_producer),
+        ("notify_producer_status", "status-notifier", notify_producer),
     ]
 
     for job_type, worker_name, callback in workers:
