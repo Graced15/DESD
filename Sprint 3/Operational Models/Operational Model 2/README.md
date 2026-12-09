@@ -99,4 +99,4 @@ Saving, publishing and notifications are simulated.
 
 ## AI use
 
-AI assistance (Claude) was used to help write and debug the Python worker, fix form configuration and organise the repository. The BPMN models were designed by me.
+AI assistance (Claude) was used to help write and debug the Python worker, help run the tests, fix form configuration and organise the repository. The BPMN models were designed by me.
