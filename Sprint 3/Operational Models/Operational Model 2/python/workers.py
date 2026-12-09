@@ -91,6 +91,13 @@ async def hide_product(job: ConnectedJobContext) -> dict[str, object]:
     return {"productStatus": "hidden"}
 
 
+async def season_ended(job: ConnectedJobContext) -> dict[str, object]:
+    # Restocked but the season is already over, so it stays off sale
+    # until the producer sets new season dates.
+    job.log.info("Season has ended, marking product out of season")
+    return {"productStatus": "out of season"}
+
+
 async def availability_published(job: ConnectedJobContext) -> dict[str, object]:
     # Simulate updating the customer-facing marketplace listing.
     variables = job.variables.to_dict()
@@ -129,6 +136,7 @@ def register_workers(client: CamundaAsyncClient) -> None:
         ("product_unavailable", "product-unavailable-marker", product_unavailable),
         ("product_available", "product-available-marker", product_available),
         ("hide_product", "product-hider", hide_product),
+        ("season_ended", "season-ended-marker", season_ended),
         ("availability_published", "availability-publisher", availability_published),
         ("notify_producer_failure", "failure-notifier", notify_producer),
         ("notify_producer_status", "status-notifier", notify_producer),

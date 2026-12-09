@@ -49,7 +49,7 @@ Leave both terminals open.
 - Login: demo / demo
 - Pick dates from the calendar in the forms
 
-Test values and results are in `testing/f2-test-plan.md`.
+Test values and results are in `Sprint 3/Testing Evidence/Operational Model 2`.
 
 Test switches (start the instance with these variables):
 - `{"simulateSaveFailure": true}` - the first save fails to test the error path, the retry then succeeds
@@ -63,7 +63,8 @@ Test switches (start the instance with these variables):
 - Is any info invalid? -> yes: Edit stock details and validate again
 - Save stock details - saves to `stock_store.json` (stands in for the inventory database). Error boundary catches SAVE_FAILED
 - Is stock zero? -> yes: Mark product unavailable
-- Is product in season? -> yes: Mark product available / no: Keep product hidden until season starts, then a timer waits for the season start date
+- Is product in season? -> yes: Mark product available
+- No -> Has season ended? -> yes: Mark product out of season / no: Keep product hidden until season starts, then a timer waits for the season start date and marks it available
 - Publish availability -> Notify producer -> Stock update completed
 
 ## 6. Python worker job types
@@ -75,6 +76,7 @@ Test switches (start the instance with these variables):
 | product_unavailable | productStatus = unavailable |
 | product_available | productStatus = available |
 | hide_product | productStatus = hidden |
+| season_ended | productStatus = out of season |
 | availability_published | Simulates updating the marketplace |
 | notify_producer_status | Simulates telling the producer the result |
 | notify_producer_failure | Simulates telling the producer the save failed |

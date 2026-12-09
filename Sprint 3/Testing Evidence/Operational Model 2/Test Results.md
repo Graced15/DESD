@@ -6,7 +6,7 @@ Values used unless the test says otherwise:
 - Product ID P001, Product name Apples, Current stock 5
 - Reason Weekly stock check, Authorised user ID U001, Submission date today
 
-Screenshots for each test are in `testing/screenshots` named T#-path, T#-variables and T#-worker.
+Screenshots for each test are in `Screenshots`, named Test ## - name path / variables / worker.
 
 ---
 
@@ -37,8 +37,8 @@ Screenshots for each test are in `testing/screenshots` named T#-path, T#-variabl
 ## Test 4 - Restocked out of season
 
 - What I'm checking: stock above 0 but out of season keeps the product hidden
-- What I'll do: New stock 10, season starting in the future, e.g. 01/01/2027 - 31/03/2027
-- Should happen: Keep product hidden until season starts, productStatus = hidden, instance waits at the season start timer
+- What I'll do: New stock 10, season that hasn't started yet, e.g. 01/01/2027 - 31/03/2027
+- Should happen: Has season ended? no -> Keep product hidden until season starts, productStatus = hidden, instance waits at the season start timer
 - What actually happened:
 - Pass/Fail:
 
@@ -66,6 +66,14 @@ Screenshots for each test are in `testing/screenshots` named T#-path, T#-variabl
 - What actually happened:
 - Pass/Fail:
 
+## Test 8 - Season already ended
+
+- What I'm checking: a product whose season is over doesn't go down the same route as one whose season hasn't started
+- What I'll do: New stock 10, season that has already ended, e.g. 01/03/2026 - 30/06/2026
+- Should happen: Is product in season? no -> Has season ended? yes -> Mark product out of season -> Publish -> Notify -> Stock update completed, productStatus = out of season, no timer
+- What actually happened:
+- Pass/Fail:
+
 ---
 
 ## Summary
@@ -79,3 +87,4 @@ Screenshots for each test are in `testing/screenshots` named T#-path, T#-variabl
 | 5 | Save fails -> retry | |
 | 6 | Sign in call activity | |
 | 7 | Season starts -> available | |
+| 8 | Season ended -> out of season | |
